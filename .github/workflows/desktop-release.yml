@@ -55,6 +55,15 @@ jobs:
               desktop/dist-electron/*.zip
               desktop/dist-electron/*.blockmap
               desktop/dist-electron/latest.yml
+          # ARM64 build is a workflow artifact only: the installer name has no
+          # arch, so releasing it would overwrite the x64 one (and latest.yml).
+          - os: windows-11-arm
+            ebArgs: --win --arm64
+            artifact: windows-installer-arm64
+            glob: |
+              desktop/dist-electron/*.exe
+              desktop/dist-electron/*.zip
+              desktop/dist-electron/*.blockmap
           - os: macos-latest
             arch: arm64
             ebArgs: --mac --arm64
@@ -449,7 +458,7 @@ jobs:
       # job has no business rewriting, exactly as the release author left it.
       - name: Attach installer to release
         # The macOS finalizer uploads both architectures and ONE manifest.
-        if: runner.os != 'macOS' && startsWith(github.ref, 'refs/tags/')
+        if: runner.os != 'macOS' && matrix.os != 'windows-11-arm' && startsWith(github.ref, 'refs/tags/')
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -483,7 +492,7 @@ jobs:
       # It is NOT attached to the GitHub release: an unsigned MSIX will not
       # install outside the Store. The `store` job below submits it.
       - name: Package Microsoft Store MSIX
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && matrix.os != 'windows-11-arm'
         shell: bash
         run: |
           set -e
@@ -496,7 +505,7 @@ jobs:
           ls -l dist-store/*.msix
 
       - name: Upload Microsoft Store package
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && matrix.os != 'windows-11-arm'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-store-package

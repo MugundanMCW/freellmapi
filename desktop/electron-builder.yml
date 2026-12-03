@@ -65,11 +65,8 @@ dmg:
 win:
   target:
     - target: nsis
-      arch:
-        - x64
     - target: zip
-      arch:
-        - x64
+  # Arch comes from --x64/--arm64 in the build command (see mac.target note).
   # electron-builder converts a >=256px PNG to .ico at build time.
   icon: assets/appicon_1024.png
 # Microsoft Store package (#1933). Windows Smart App Control blocks the
